@@ -296,6 +296,10 @@ export class LocalHistoryRecorder implements vscode.Disposable {
     return this.store.putContent(r.buffer!);
   }
 
+  /**
+   * @param paths Absolute paths reported by the watcher
+   * @returns Git-ignored paths with the watcher's original drive casing and directory aliases
+   */
   private async ignoredPaths(paths: string[]): Promise<Set<string>> {
     const out = new Set<string>();
     const byRepo = new Map<Repository, string[]>();
@@ -304,9 +308,12 @@ export class LocalHistoryRecorder implements vscode.Disposable {
       if (r) byRepo.set(r, [...(byRepo.get(r) ?? []), p]);
     }
     for (const [repo, list] of byRepo) {
-      const rels = list.map(p => repo.relPath(p));
-      const r = await repo.exec(['check-ignore', '--stdin', '-z'], { input: rels.join('\0') + '\0', allowFailure: true, quiet: true });
-      for (const rel of r.stdout.split('\0').filter(Boolean)) out.add(normPath(path.join(repo.root, rel)));
+      const relativePaths = list.map(p => repo.relPath(p));
+      const r = await repo.exec(['check-ignore', '--stdin', '-z'], { input: relativePaths.join('\0') + '\0', allowFailure: true, quiet: true });
+      const ignoredRelativePaths = new Set(r.stdout.split('\0').filter(Boolean));
+      for (const [index, relativePath] of relativePaths.entries()) {
+        if (ignoredRelativePaths.has(relativePath)) out.add(list[index]);
+      }
     }
     return out;
   }
