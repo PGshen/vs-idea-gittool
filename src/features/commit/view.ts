@@ -77,6 +77,7 @@ export class CommitView implements vscode.WebviewViewProvider {
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
+    this.updateBadge();
     this.conn?.dispose();
     this.conn = new WebviewConnection(view.webview, 'commit', () => ({ state: this.buildState(), draft: this.ctx.extension.workspaceState.get<string>(DRAFT_KEY, '') }), translate('Commit'));
     this.registerHandlers(this.conn);
@@ -121,12 +122,20 @@ export class CommitView implements vscode.WebviewViewProvider {
     if (this.pushTimer) clearTimeout(this.pushTimer);
     this.pushTimer = setTimeout(() => {
       this.pushTimer = undefined;
+      this.updateBadge();
       this.conn?.post('state', this.buildState());
       if (this.pendingInclude && this.conn) {
         this.changelists.setIncludedExactly(this.pendingInclude);
         this.pendingInclude = undefined;
       }
     }, 50);
+  }
+
+  /** The activity bar badge with the number of changed files, like VS Code's Source Control view. */
+  private updateBadge() {
+    if (!this.view) return;
+    const count = this.ctx.repos.repositories.reduce((n, r) => n + r.status.changes.length + r.status.unversioned.length, 0);
+    this.view.badge = count > 0 ? { value: count, tooltip: translate('{0} changes', count) } : undefined;
   }
 
   /** Includes exactly these files into the commit and focuses the message (Commit File…). */

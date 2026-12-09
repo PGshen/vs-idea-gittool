@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Commit tool window: the icon in the Activity Bar shows the number of changed files, like VS Code's Source Control icon (#45).
+
 ## 0.5.0
 
 - Commit tool window: *Generate Commit Message with AI*, for OpenAI-compatible endpoints and the Anthropic API (#22).
