@@ -5,6 +5,9 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type * as vscode from 'vscode';
+import type { Ctx } from '../src/context';
+import { LocalHistoryRecorder } from '../src/features/localHistory/recorder';
+import { normPath } from '../src/features/localHistory/store';
 import { RepositoryManager } from '../src/git/manager';
 
 // Issue #13: a remote workspace opened through a symlinked directory (/home/x -> /data/home/x).
@@ -18,6 +21,7 @@ fs.mkdirSync(path.join(realRepo, 'src'), { recursive: true });
 fs.symlinkSync(realHome, aliasHome, 'junction');
 const gitIn = (...args: string[]) => execFileSync('git', args, { cwd: realRepo, stdio: 'pipe' });
 gitIn('init', '-q');
+fs.writeFileSync(path.join(realRepo, '.gitignore'), '*.log\n');
 fs.writeFileSync(path.join(realRepo, 'src', 'a.ts'), 'a\n');
 fs.writeFileSync(path.join(realRepo, '..ignored-name.ts'), 'x\n');
 let leafSymlink = true;
@@ -72,4 +76,28 @@ test('files outside the repository stay outside; names starting with ".." stay i
   assert.equal(repos.getForFile(path.join(base, 'elsewhere', 'x.ts')), undefined);
   assert.equal(repos.getForFile(''), undefined);
   assert.equal(repos.getForFile(path.join(aliasRepo, '..ignored-name.ts')), repo);
+});
+
+test('external Local History events skip Git-ignored files reported with alternate paths', async t => {
+  const { repos } = await openedThroughAlias();
+  t.mock.method(LocalHistoryRecorder.prototype as unknown as { hook(): void }, 'hook', () => {});
+  const recorder = new LocalHistoryRecorder({
+    repos,
+    extension: { globalStorageUri: { fsPath: path.join(base, 'extension-storage') } },
+  } as Ctx);
+  const log = path.join(aliasRepo, 'dashboard.log');
+  const source = path.join(aliasRepo, 'src', 'a.ts');
+  fs.writeFileSync(log, 'new log entry\n');
+
+  recorder['queue'].set(normPath(log), 'change');
+  if (process.platform === 'win32') {
+    const realLog = normPath(path.join(realRepo, 'dashboard.log'));
+    const drive = realLog.slice(0, 2);
+    const alternateDrive = drive === drive.toUpperCase() ? drive.toLowerCase() : drive.toUpperCase();
+    recorder['queue'].set(alternateDrive + realLog.slice(2), 'change');
+  }
+  recorder['queue'].set(normPath(source), 'change');
+  await recorder['flush']();
+
+  assert.deepEqual(recorder.store.events.map(event => event.path), [normPath(source)]);
 });
