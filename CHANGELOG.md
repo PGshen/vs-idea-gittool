@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Commit tool window: the icon in the Activity Bar shows the number of changed files, like VS Code's Source Control icon (#45).
+- Commit tool window: *Stash Changes…* in the changes toolbar and in the Git submenu of the changes context menu, opening the Stash dialog for the repository of the selection (#42).
 
 ## 0.5.0
 
