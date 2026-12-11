@@ -874,7 +874,6 @@
   "Clear": "清除",
   "Compare Before with Local": "将之前版本与本地比较",
   "Edit Source": "编辑源",
-  "No stashes or shelves added.": "未添加储藏或搁置。",
   "Apply — apply and keep the stash in the list. Pop — apply and remove the stash from the list.": "应用 — 应用并在列表中保留储藏。弹出 — 应用并从列表中移除储藏。",
   "Delete local copies of added files": "删除已添加文件的本地副本",
   "Rollback": "回滚",

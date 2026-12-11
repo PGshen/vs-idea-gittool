@@ -363,7 +363,7 @@ export class CommitView implements vscode.WebviewViewProvider {
       stashDrop: (p: { root: string; ref: string; message: string }) => this.stashDrop(p.root, p.ref, p.message),
       stashClear: (p: { root: string }) => this.stashClear(p.root),
       unstashAs: (p: { root: string; ref: string }) => vscode.commands.executeCommand('ideagittool.unstash', { root: p.root, ref: p.ref }),
-      stashChanges: () => vscode.commands.executeCommand('ideagittool.stash'),
+      stashChanges: (p?: { root?: string }) => vscode.commands.executeCommand('ideagittool.stash', { root: p?.root }),
     });
   }
 
