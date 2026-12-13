@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Git log: with *References on the Left*, branch and tag labels sit between the graph and the commit message, so the graph no longer shifts on rows with labels (#41).
 - Commit tool window: the icon in the Activity Bar shows the number of changed files, like VS Code's Source Control icon (#45).
 - Commit tool window: *Stash Changes…* in the changes toolbar and in the Git submenu of the changes context menu, opening the Stash dialog for the repository of the selection (#42).
 - Fetch and Update Project prune remote-tracking branches that were deleted on the remote, like IntelliJ: `ideagittool.fetch.prune` is now on by default, and the Fetch button of the Branches popup follows it too (#43).

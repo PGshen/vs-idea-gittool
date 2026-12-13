@@ -231,10 +231,10 @@ body {
   margin-left: 8px;
   justify-content: flex-end;
 }
+/* Between the graph and the subject: the graph stays first, so its lanes line up across rows. */
 .refs.left {
-  margin-left: 0;
+  margin-left: 2px;
   margin-right: 6px;
-  order: -1;
 }
 .ref-label {
   display: inline-flex;
