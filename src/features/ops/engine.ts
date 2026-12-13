@@ -314,7 +314,10 @@ export function pushSuccessMessage(spec: PushSpec, commitCount: number, newBranc
 
 // ------------------------------------------------------------------ fetch / update
 
-export async function fetch(repo: Repository, remote: string | 'all', opts: RunOptions & { prune?: boolean } = {}): Promise<{ ok: boolean; output: string; error?: GitError }> {
+/** `prune`: pass `--prune`, so remote-tracking branches deleted on the remote are removed (IntelliJ does this on every fetch). */
+export type FetchOptions = RunOptions & { prune?: boolean };
+
+export async function fetch(repo: Repository, remote: string | 'all', opts: FetchOptions = {}): Promise<{ ok: boolean; output: string; error?: GitError }> {
   const args = ['fetch', '--progress'];
   if (opts.prune) args.push('--prune');
   if (remote === 'all') args.push('--all');
@@ -351,7 +354,7 @@ export interface UpdateResult {
  * With a `saver`, local changes are saved before the update and restored after it, like IntelliJ's
  * GitUpdateProcess; without one, they are kept with `--autostash`.
  */
-export async function updateRepository(repo: Repository, method: UpdateMethod, opts: RunOptions & { saver?: ChangesSaver } = {}): Promise<UpdateResult> {
+export async function updateRepository(repo: Repository, method: UpdateMethod, opts: FetchOptions & { saver?: ChangesSaver } = {}): Promise<UpdateResult> {
   const upstream = await repo.exec(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], { allowFailure: true, quiet: true });
   const branch = await repo.exec(['symbolic-ref', '-q', '--short', 'HEAD'], { allowFailure: true, quiet: true });
   if (branch.exitCode !== 0) return { outcome: { kind: 'skipped', output: '', reason: 'detached HEAD' }, commits: 0, files: 0 };
@@ -421,7 +424,7 @@ export interface ForcePushedUpdateResult {
  * hard-reset it to the fetched tracked branch and cherry-pick the local commits again. With merge commits
  * among the local commits a regular update is done instead.
  */
-export async function updateForcePushedBranch(repo: Repository, opts: RunOptions & { saver?: ChangesSaver; method?: UpdateMethod } = {}): Promise<ForcePushedUpdateResult> {
+export async function updateForcePushedBranch(repo: Repository, opts: FetchOptions & { saver?: ChangesSaver; method?: UpdateMethod } = {}): Promise<ForcePushedUpdateResult> {
   const branch = (await repo.exec(['symbolic-ref', '-q', '--short', 'HEAD'], { allowFailure: true, quiet: true })).stdout.trim();
   const upstream = await repo.exec(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], { allowFailure: true, quiet: true });
   if (!branch || upstream.exitCode !== 0) return { result: 'nothing' };
@@ -474,7 +477,7 @@ export async function updateForcePushedBranch(repo: Repository, opts: RunOptions
  * "Reset to the Remote Branch" of the Update dialog (GitResetUpdater): fetch, then recreate the current
  * branch from its tracked branch (`checkout -B`), dropping local commits.
  */
-export async function resetToRemoteBranch(repo: Repository, opts: RunOptions & { force?: boolean } = {}): Promise<{ outcome: OperationOutcome | { kind: 'skipped'; output: string; reason: string }; before?: string; after?: string }> {
+export async function resetToRemoteBranch(repo: Repository, opts: FetchOptions & { force?: boolean } = {}): Promise<{ outcome: OperationOutcome | { kind: 'skipped'; output: string; reason: string }; before?: string; after?: string }> {
   const branch = (await repo.exec(['symbolic-ref', '-q', '--short', 'HEAD'], { allowFailure: true, quiet: true })).stdout.trim();
   if (!branch) return { outcome: { kind: 'skipped', output: '', reason: 'detached HEAD' } };
   const upstream = await repo.exec(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], { allowFailure: true, quiet: true });

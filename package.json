@@ -357,7 +357,7 @@
         },
         "ideagittool.fetch.prune": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "%config.fetch.prune.description%"
         },
         "ideagittool.branches.showRecent": {

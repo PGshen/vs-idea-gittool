@@ -9,6 +9,7 @@ import {
   buildTodo,
   checkout,
   dropCommits,
+  fetch,
   fixupInto,
   interactiveRebase,
   loadRebaseCommits,
@@ -174,6 +175,32 @@ test('update via merge keeps local changes', async () => {
   assert.equal(up.outcome.kind, 'success', up.outcome.output);
   assert.match(sh(a, 'git log -1 --format=%s'), /^Merge/);
   assert.match(fs.readFileSync(path.join(a, 'a.txt'), 'utf8'), /dirty/, 'local changes survive (autostash)');
+});
+
+test('fetch and update prune remote-tracking branches deleted on the remote (#43)', async () => {
+  const bare = tmp();
+  sh(bare, 'git init -q --bare -b master');
+  const a = makeRepo(['a']);
+  sh(a, `git remote add origin ${bare} && git push -q -u origin master && git push -q origin master:gone`);
+  const b = tmp();
+  sh(b, `git clone -q ${bare} . && git config fetch.prune false`);
+  const repo = await open(b);
+  const has = (name: string) => sh(b, 'git for-each-ref --format=\"%(refname:short)\" refs/remotes/origin').split('\n').includes(name);
+
+  sh(a, 'git push -q origin --delete gone');
+  assert.ok((await fetch(repo, 'all')).ok);
+  assert.ok(has('origin/gone'), 'without prune the deleted branch stays');
+  assert.ok((await fetch(repo, 'all', { prune: true })).ok);
+  assert.ok(!has('origin/gone'), 'Fetch with prune removes it');
+
+  // Update Project's fetch of the tracked remote prunes too.
+  sh(a, 'git push -q origin master:gone');
+  sh(b, 'git fetch -q origin');
+  assert.ok(has('origin/gone'));
+  sh(a, 'git push -q origin --delete gone');
+  const up = await updateRepository(repo, 'merge', { prune: true });
+  assert.equal(up.outcome.kind, 'success', up.outcome.output);
+  assert.ok(!has('origin/gone'), 'Update Project with prune removes it');
 });
 
 test('checkout with local changes and smart checkout', async () => {

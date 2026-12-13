@@ -7,7 +7,7 @@ import { BranchesRepo, BranchesState, BranchRef, RefAddress } from '../../shared
 import { Ref } from '../../shared/types';
 import { topActionModel } from './branchActions';
 import { newBranchCommand, recentBranches, refActionsFor, runRefAction, syncControl } from './branches';
-import { activeRepo, settings } from './common';
+import { activeRepo, fetchPrune, settings } from './common';
 import { fetch } from './engine';
 
 const MAC = process.platform === 'darwin';
@@ -176,7 +176,8 @@ export class BranchesTab implements vscode.Disposable {
       await withProgress(
         translate('Fetching…'),
         async (progress, token) => {
-          for (const r of this.ctx.repos.repositories) await fetch(r, 'all', { progress, token });
+          const prune = fetchPrune();
+          for (const r of this.ctx.repos.repositories) await fetch(r, 'all', { progress, token, prune });
         },
         { location: 'window' },
       );
