@@ -238,6 +238,11 @@ export function settings() {
   return vscode.workspace.getConfiguration('ideagittool');
 }
 
+/** `ideagittool.fetch.prune`: whether fetches (Fetch, Update Project) pass `--prune`. */
+export function fetchPrune(): boolean {
+  return settings().get('fetch.prune', true);
+}
+
 // ------------------------------------------------------------------ preserving local changes
 
 /**

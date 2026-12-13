@@ -4,7 +4,7 @@ import { Ctx } from '../../context';
 import { Repository } from '../../git/repository';
 import { showDialog } from '../../host/dialog';
 import { withProgress } from '../../host/ui';
-import { currentName, makeSaver, putLocalHistoryLabel, repoFor, reportOutcome, reportRestore, RootArg, settings, withSmartOperation } from './common';
+import { currentName, fetchPrune, makeSaver, putLocalHistoryLabel, repoFor, reportOutcome, reportRestore, RootArg, settings, withSmartOperation } from './common';
 import { ChangesSaver, OperationOutcome, resetToRemoteBranch, updateForcePushedBranch, updateRepository, UpdateMethod, UpdateResult, updateSummary } from './engine';
 
 /** Text of a skip reason of updateRepository ('detached HEAD', 'no tracked branch'). */
@@ -32,7 +32,7 @@ export async function updateWithSavedChanges(
 ): Promise<UpdateResult & { saver: ChangesSaver }> {
   const saver = opts.saver ?? makeSaver();
   await putLocalHistoryLabel(repo, translate('Before Update'));
-  const res = await repo.batch(() => updateRepository(repo, method, { progress: opts.progress, token: opts.token, saver }));
+  const res = await repo.batch(() => updateRepository(repo, method, { progress: opts.progress, token: opts.token, saver, prune: fetchPrune() }));
   return { ...res, saver };
 }
 
@@ -151,7 +151,7 @@ export async function resetToRemoteCommand(ctx: Ctx, arg?: RootArg) {
     repo,
     'checkout',
     async force => {
-      res = await withProgress(translate('Updating…'), (progress, token) => repo.batch(() => resetToRemoteBranch(repo, { progress, token, force })));
+      res = await withProgress(translate('Updating…'), (progress, token) => repo.batch(() => resetToRemoteBranch(repo, { progress, token, force, prune: fetchPrune() })));
       return res.outcome.kind === 'skipped' ? { kind: 'success', output: '' } : res.outcome;
     },
     { destination: upstream },
@@ -180,7 +180,7 @@ export async function updateForcePushedBranchCommand(ctx: Ctx, arg?: RootArg) {
       const saver = makeSaver();
       await putLocalHistoryLabel(repo, translate('Before Update'));
       const m = await methodFor(repo, method);
-      const r = await repo.batch(() => updateForcePushedBranch(repo, { progress, token, saver, method: m }));
+      const r = await repo.batch(() => updateForcePushedBranch(repo, { progress, token, saver, method: m, prune: fetchPrune() }));
       if (r.result === 'regular' && r.update) {
         if (r.update.outcome.kind !== 'success' && r.update.outcome.kind !== 'skipped') {
           anyError = true;

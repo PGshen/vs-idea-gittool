@@ -186,7 +186,7 @@
   "config.push.tags.description": "推送对话框的“推送标签”选项。",
   "config.push.runHooks.description": "推送时运行 Git 钩子。",
   "config.push.autoUpdateOnRejected.description": "推送被拒绝时静默使用的更新方法。留空：通过“推送被拒绝”对话框询问。",
-  "config.fetch.prune.description": "获取时修剪过时的远程引用。",
+  "config.fetch.prune.description": "获取时清理远程已删除的远程跟踪分支（获取、更新项目）。",
   "config.branches.showRecent.description": "在分支标签页中显示最近的分支。",
   "config.branches.showTags.description": "在分支标签页中显示标签。",
   "config.branches.groupByDirectory.description": "分支标签页：按目录对分支分组（“feature/x”位于“feature”文件夹下）。",

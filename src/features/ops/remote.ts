@@ -12,7 +12,7 @@ import { withProgress } from '../../host/ui';
 import { CancelledError, showError } from '../../host/webviewHost';
 import { Change } from '../../shared/types';
 import { commitChanges } from './changes';
-import { currentName, repoFor, reportOutcome, reportRestore, RootArg, settings } from './common';
+import { currentName, fetchPrune, repoFor, reportOutcome, reportRestore, RootArg, settings } from './common';
 import { updateWithSavedChanges } from './update';
 import { countCommits, fetch, push, PushSpec, pushSuccessMessage, runConflictAware, updateRepository, UpdateMethod, updateSummary } from './engine';
 
@@ -225,7 +225,7 @@ export async function fetchCommand(ctx: Ctx, arg?: RootArg) {
     async (progress, token) => {
       for (const repo of repos) {
         if (repo.remotes.length === 0) continue;
-        const r = await fetch(repo, 'all', { progress: t => progress(repos.length > 1 ? `${repo.name}: ${t}` : t), token, prune: settings().get('fetch.prune', false) });
+        const r = await fetch(repo, 'all', { progress: t => progress(repos.length > 1 ? `${repo.name}: ${t}` : t), token, prune: fetchPrune() });
         if (!r.ok) failures.push(`${repo.name}: ${r.error?.message}`);
         await repo.refresh();
       }

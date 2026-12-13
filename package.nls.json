@@ -186,7 +186,7 @@
   "config.push.tags.description": "Push tags option of the Push dialog.",
   "config.push.runHooks.description": "Run Git hooks on push.",
   "config.push.autoUpdateOnRejected.description": "Update method to use silently when a push is rejected. Empty: ask with the Push Rejected dialog.",
-  "config.fetch.prune.description": "Prune obsolete remote references on fetch.",
+  "config.fetch.prune.description": "Prune remote-tracking branches deleted on the remote when fetching (Fetch, Update Project).",
   "config.branches.showRecent.description": "Show recent branches in the Branches tab.",
   "config.branches.showTags.description": "Show tags in the Branches tab.",
   "config.branches.groupByDirectory.description": "Branches tab: group branches by directory (\"feature/x\" under a \"feature\" folder).",
