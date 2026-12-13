@@ -106,18 +106,6 @@ export function StashTab({ state }: { state: CommitViewState }) {
     );
   };
 
-  if (!state.stashes.length) {
-    return (
-      <div class="empty-text">
-        {t('No stashes or shelves added.')}
-        <br />
-        <span class="link" onClick={() => send('stashChanges')}>
-          {t('Stash Changes…')}
-        </span>
-      </div>
-    );
-  }
-
   return (
     <Split vertical persistKey="stash-split" initial={180} min={60}>
       <Tree<NodeData>

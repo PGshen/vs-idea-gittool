@@ -153,6 +153,9 @@ export function CommitTab({ state, visible }: { state: CommitViewState; visible:
 
   const selectedNodes = () => [...selection].map(k => allNodes.get(k)).filter((n): n is TreeNode<NodeData> => !!n);
   const selectedFiles = () => filesOfNodes(selectedNodes());
+  /** The repository of the first selected file or repository node: the one the Stash dialog starts with. */
+  const rootOf = (sel: TreeNode<NodeData>[]) => filesOfNodes(sel)[0]?.root ?? (sel.find(n => n.data?.kind === 'repo')?.data as { root?: string } | undefined)?.root;
+  const stashChanges = (sel: TreeNode<NodeData>[]) => send('stashChanges', { root: rootOf(sel) });
   const selectedChangelist = () => {
     const n = selectedNodes().find(x => x.data?.kind === 'changelist');
     if (n) return state.changelists.find(l => l.id === (n.data as { id: string }).id);
@@ -285,6 +288,7 @@ export function CommitTab({ state, visible }: { state: CommitViewState; visible:
           { separator: true },
           { label: t('Rollback…'), icon: 'vcs/revert', shortcut: 'Ctrl+Alt+Z', disabled: !tracked.length, action: () => send('rollback', { keys: keysOf(tracked) }) },
           rollbackFile,
+          { label: t('Stash Changes…'), icon: 'vcsimpl/stashChanges', action: () => stashChanges(sel) },
           { separator: true },
           { label: t('Resolve Conflicts…'), disabled: !state.conflicts.length, action: () => send('resolveConflicts', {}) },
           revertResolved,
@@ -365,6 +369,7 @@ export function CommitTab({ state, visible }: { state: CommitViewState; visible:
         <ActionButton icon="vcs/diff" tip={t('Show Diff')} shortcut="Ctrl+D" disabled={!selectedFiles().length} onClick={() => showDiff()} />
         <ActionButton icon="vcs/changelist" tip={t('Changelists')} menu={changelistMenu} />
         <ActionButton icon="vcs/shelve" tip={t('Shelve Silently')} shortcut="Ctrl+Shift+H" onClick={() => send('shelveSilently', { keys: keysOf(selectedFiles()) })} />
+        <ActionButton icon="vcsimpl/stashChanges" tip={t('Stash Changes…')} onClick={() => stashChanges(selectedNodes())} />
         <ActionButton icon="general/show" tip={t('View Options')} menu={viewOptions} />
         <Separator />
         <ActionButton icon="general/locate" tip={t('Select Opened File in Changes View')} onClick={() => selectOpened()} />
