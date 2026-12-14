@@ -281,6 +281,12 @@ body {
 .log-row.selected .subject-text {
   color: var(--fg);
 }
+.cell.author,
+.cell.date,
+.cell.hash {
+  position: relative;
+}
+/* Inside the cell (cells clip overflow), on the edge facing the subject column. */
 .col-resizer {
   position: absolute;
   top: 0;
@@ -288,6 +294,12 @@ body {
   width: 6px;
   cursor: col-resize;
   z-index: 2;
+}
+.col-resizer.at-left {
+  left: 0;
+}
+.col-resizer.at-right {
+  right: 0;
 }
 .col-resizer:hover {
   background: var(--focus);
