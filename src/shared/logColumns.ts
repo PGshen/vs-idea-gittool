@@ -23,6 +23,21 @@ export function moveColumn(order: readonly LogColumn[], col: LogColumn, before: 
   return rest;
 }
 
+/**
+ * The order after dropping `col` before `before` (`null`: after the last visible column). `visible` is the
+ * display order of the shown columns: a drop past the last one lands right after it, so hidden columns keep
+ * their place and a drop that changes nothing visible changes nothing.
+ */
+export function dropColumn(order: readonly LogColumn[], visible: readonly LogColumn[], col: LogColumn, before: LogColumn | null): LogColumn[] {
+  if (before === null) {
+    const last = [...visible].reverse().find(c => c !== col);
+    if (!last) return [...order];
+    const rest = order.filter(c => c !== col);
+    before = rest[rest.indexOf(last) + 1] ?? null;
+  }
+  return moveColumn(order, col, before);
+}
+
 export interface ColumnRect {
   col: LogColumn;
   left: number;

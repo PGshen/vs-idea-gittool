@@ -1,6 +1,6 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ColumnRect, dropTarget, LogColumn, moveColumn } from '../../shared/logColumns';
+import { ColumnRect, dropColumn, dropTarget, LogColumn } from '../../shared/logColumns';
 
 /** Pointer travel before a sideways drag on a row becomes a column drag, px. */
 const THRESHOLD = 6;
@@ -16,9 +16,9 @@ export interface ColumnDragView {
  * Reordering columns by dragging sideways on the rows (IntelliJ's log has no visible header either).
  * The row is selected on mousedown as before; a drag starts only after more than 6 px of mostly horizontal
  * movement with the left button and no modifier. Mouseup moves the column, Esc or losing focus cancels.
- * `order` is the full saved order, hidden columns included, so they keep their place.
+ * `order` is the full saved order, hidden columns included, so they keep their place; `visible` the shown columns in display order.
  */
-export function useColumnDrag(wrapRef: RefObject<HTMLElement>, order: LogColumn[], onMove: (order: LogColumn[]) => void) {
+export function useColumnDrag(wrapRef: RefObject<HTMLElement>, order: LogColumn[], visible: LogColumn[], onMove: (order: LogColumn[]) => void) {
   const [drag, setDrag] = useState<ColumnDragView | undefined>();
   const cleanup = useRef<(() => void) | undefined>();
   useEffect(() => () => cleanup.current?.(), []);
@@ -37,12 +37,17 @@ export function useColumnDrag(wrapRef: RefObject<HTMLElement>, order: LogColumn[
     let before: LogColumn | null = null;
 
     const move = (ev: MouseEvent) => {
+      // The mouseup was lost (released outside the webview's iframe): cancel instead of dragging on.
+      if (!(ev.buttons & 1)) return end();
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
       if (!rects) {
         if (Math.abs(dy) > THRESHOLD && Math.abs(dy) >= Math.abs(dx)) return end();
         if (Math.abs(dx) <= THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
-        rects = [...row.querySelectorAll<HTMLElement>('[data-col]')].map(c => {
+        // The pressed row may have been scrolled away and unmounted: measure any row still shown.
+        const source = row.isConnected ? row : wrap.querySelector<HTMLElement>('.log-row:has([data-col])');
+        if (!source) return end();
+        rects = [...source.querySelectorAll<HTMLElement>('[data-col]')].map(c => {
           const r = c.getBoundingClientRect();
           return { col: c.dataset.col as LogColumn, left: r.left, right: r.right };
         });
@@ -57,7 +62,7 @@ export function useColumnDrag(wrapRef: RefObject<HTMLElement>, order: LogColumn[
     };
     const up = () => {
       if (rects) {
-        const next = moveColumn(order, col, before);
+        const next = dropColumn(order, visible, col, before);
         if (next.some((c, i) => c !== order[i])) onMove(next);
       }
       end();

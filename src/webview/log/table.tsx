@@ -209,7 +209,7 @@ export function LogTable() {
   // Columns in the saved order (#41); the subject column is always shown.
   const fullOrder = normalizeColumnOrder(settings.columnOrder);
   const order = fullOrder.filter(c => c === 'subject' || cols[c]);
-  const { onRowMouseDown, drag } = useColumnDrag(wrapRef, fullOrder, columnOrder => s.updateSettings({ columnOrder }));
+  const { onRowMouseDown, drag } = useColumnDrag(wrapRef, fullOrder, order, columnOrder => s.updateSettings({ columnOrder }));
   const subjectAt = order.indexOf('subject');
   const resizer = (col: 'author' | 'date' | 'hash', index: number) => {
     const side = index < subjectAt ? 'right' : 'left';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_COLUMN_ORDER, dropTarget, isDefaultColumnOrder, LogColumn, moveColumn, normalizeColumnOrder } from '../src/shared/logColumns';
+import { DEFAULT_COLUMN_ORDER, dropColumn, dropTarget, isDefaultColumnOrder, LogColumn, moveColumn, normalizeColumnOrder } from '../src/shared/logColumns';
 
 const DEFAULT: LogColumn[] = ['subject', 'author', 'date', 'hash', 'signature'];
 
@@ -54,4 +54,15 @@ test('only the subject column visible: dragging it changes nothing visible', () 
 test('isDefaultColumnOrder', () => {
   assert.equal(isDefaultColumnOrder(DEFAULT), true);
   assert.equal(isDefaultColumnOrder(moveColumn(DEFAULT, 'date', 'subject')), false);
+});
+
+test('dropColumn past the last visible column keeps hidden columns in place (review I1)', () => {
+  // Default setup: hash and signature hidden. Dropping Date after the last visible column changes nothing.
+  assert.deepEqual(dropColumn(DEFAULT, ['subject', 'author', 'date'], 'date', null), DEFAULT);
+  // Author dropped at the end goes right after Date, before the hidden Hash.
+  assert.deepEqual(dropColumn(DEFAULT, ['subject', 'author', 'date'], 'author', null), ['subject', 'date', 'author', 'hash', 'signature']);
+  // Every fixed column hidden: dragging Subject changes nothing.
+  assert.deepEqual(dropColumn(DEFAULT, ['subject'], 'subject', null), DEFAULT);
+  // A drop before a visible column is a plain move.
+  assert.deepEqual(dropColumn(DEFAULT, ['subject', 'author', 'date'], 'date', 'subject'), ['date', 'subject', 'author', 'hash', 'signature']);
 });
