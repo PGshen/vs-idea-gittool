@@ -9,6 +9,7 @@ import { commitMenu, runCommitAction } from './menus';
 import { refLabels, RefLabels } from './refs';
 import { store, useStore } from './store';
 import { LogColumn, normalizeColumnOrder } from '../../shared/logColumns';
+import { useColumnDrag } from './columnDrag';
 
 /** e.g. `2026/3/20, 17:00` (24-hour, local time). */
 export function formatDate(sec: number) {
@@ -68,6 +69,7 @@ function isMine(r: RowData) {
 export function LogTable() {
   const s = useStore();
   const ref = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(600);
   const [width, setWidth] = useState(800);
@@ -205,7 +207,9 @@ export function LogTable() {
   };
 
   // Columns in the saved order (#41); the subject column is always shown.
-  const order = normalizeColumnOrder(settings.columnOrder).filter(c => c === 'subject' || cols[c]);
+  const fullOrder = normalizeColumnOrder(settings.columnOrder);
+  const order = fullOrder.filter(c => c === 'subject' || cols[c]);
+  const { onRowMouseDown, drag } = useColumnDrag(wrapRef, fullOrder, columnOrder => s.updateSettings({ columnOrder }));
   const subjectAt = order.indexOf('subject');
   const resizer = (col: 'author' | 'date' | 'hash', index: number) => {
     const side = index < subjectAt ? 'right' : 'left';
@@ -213,8 +217,14 @@ export function LogTable() {
   };
 
   return (
-    <div class="table-wrap">
+    <div class="table-wrap" ref={wrapRef}>
       {s.loading && <div class="loading-bar" />}
+      {drag && (
+        <>
+          <div class="col-drag-shade" style={{ left: `${drag.left}px`, width: `${drag.width}px` }} />
+          <div class="col-drop-indicator" style={{ left: `${drag.indicatorX - 1}px` }} />
+        </>
+      )}
       <div
         class="log-table"
         ref={ref}
@@ -249,6 +259,7 @@ export function LogTable() {
                 onMouseDown={e => {
                   if (e.button === 2 && s.selection.has(r.h)) return;
                   void s.selectIndex(i, { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey, noScroll: true });
+                  onRowMouseDown(e as MouseEvent);
                 }}
                 onDblClick={() => runCommitAction(store.init.mode === 'history' ? 'historyDiff' : 'showDiff')}
                 onContextMenu={e => {

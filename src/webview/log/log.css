@@ -301,6 +301,27 @@ body {
 .col-resizer.at-right {
   right: 0;
 }
+.col-drag-shade,
+.col-drop-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.col-drag-shade {
+  background: var(--focus);
+  opacity: 0.15;
+}
+.col-drop-indicator {
+  width: 2px;
+  background: var(--focus);
+}
+body.col-dragging,
+body.col-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
 .col-resizer:hover {
   background: var(--focus);
   opacity: 0.4;
