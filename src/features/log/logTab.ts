@@ -27,12 +27,13 @@ import { fileDiff } from './fileDiff';
 import { EMPTY_FILTERS, filtersTitle, LogFilters, LogOptions } from './filters';
 import { addCommitsToRemoteBranch, dropSelectedChanges, EditResult, extractSelectedChanges, InMemoryError, MergeConflictError, undoEdit } from './inMemory';
 import { LogModel } from './model';
+import { normalizeColumnOrder } from '../../shared/logColumns';
 
 const SETTINGS_KEY = 'ideagittool.log.ui';
 
 export function getLogSettings(ctx: Ctx): LogUiSettings {
   const s = ctx.extension.globalState.get<Partial<LogUiSettings>>(SETTINGS_KEY, {});
-  return { ...DEFAULT_LOG_SETTINGS, ...s, columns: { ...DEFAULT_LOG_SETTINGS.columns, ...s.columns }, columnWidths: { ...DEFAULT_LOG_SETTINGS.columnWidths, ...s.columnWidths } };
+  return { ...DEFAULT_LOG_SETTINGS, ...s, columns: { ...DEFAULT_LOG_SETTINGS.columns, ...s.columns }, columnWidths: { ...DEFAULT_LOG_SETTINGS.columnWidths, ...s.columnWidths }, columnOrder: normalizeColumnOrder(s.columnOrder) };
 }
 
 /** Every open tab, so that settings changes reach all of them. */
