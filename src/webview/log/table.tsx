@@ -8,6 +8,8 @@ import { GraphCell, graphWidth, ROW_H } from './graph';
 import { commitMenu, runCommitAction } from './menus';
 import { refLabels, RefLabels } from './refs';
 import { store, useStore } from './store';
+import { LogColumn, normalizeColumnOrder } from '../../shared/logColumns';
+import { useColumnDrag } from './columnDrag';
 
 /** e.g. `2026/3/20, 17:00` (24-hour, local time). */
 export function formatDate(sec: number) {
@@ -43,7 +45,7 @@ function SignatureCell({ hash, width }: { hash: string; width: number }) {
   const sig = store.signatures.get(hash);
   const text = sig && sig.status !== 'N' ? `${SIGNATURE_TEXT[sig.status] ?? t('Signed')}${sig.signer ? `\n${sig.signer}` : ''}${sig.key ? `\n${t('Key: {0}', sig.key)}` : ''}` : undefined;
   return (
-    <div class="cell signature" style={{ width: `${width}px` }} data-tip={text}>
+    <div class="cell signature" data-col="signature" style={{ width: `${width}px` }} data-tip={text}>
       {sig && sig.status === 'G' && <Icon name="git/verified" />}
       {sig && sig.status !== 'G' && sig.status !== 'N' && <Icon name="git/signed" />}
     </div>
@@ -67,6 +69,7 @@ function isMine(r: RowData) {
 export function LogTable() {
   const s = useStore();
   const ref = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(600);
   const [width, setWidth] = useState(800);
@@ -183,13 +186,15 @@ export function LogTable() {
     }
   };
 
-  const startResize = (col: 'author' | 'date' | 'hash', e: MouseEvent) => {
+  /** Resizes a fixed column from its edge facing the subject column: `right` edge grows with dx, `left` edge shrinks. */
+  const startResize = (col: 'author' | 'date' | 'hash', side: 'left' | 'right', e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const startX = e.clientX;
     const startW = cw[col];
     const move = (ev: MouseEvent) => {
-      s.settings = { ...s.settings, columnWidths: { ...s.settings.columnWidths, [col]: Math.max(40, startW - (ev.clientX - startX)) } };
+      const dx = ev.clientX - startX;
+      s.settings = { ...s.settings, columnWidths: { ...s.settings.columnWidths, [col]: Math.max(40, side === 'right' ? startW + dx : startW - dx) } };
       s.emit();
     };
     const up = () => {
@@ -201,22 +206,25 @@ export function LogTable() {
     document.addEventListener('mouseup', up);
   };
 
-  // Right edges of the fixed columns, for the invisible resize handles.
-  const resizers: { col: 'author' | 'date' | 'hash'; right: number }[] = [];
-  let right = 6 + (cols.signature ? cw.signature : 0);
-  if (cols.hash) {
-    resizers.push({ col: 'hash', right: right + cw.hash });
-    right += cw.hash;
-  }
-  if (cols.date) {
-    resizers.push({ col: 'date', right: right + cw.date });
-    right += cw.date;
-  }
-  if (cols.author) resizers.push({ col: 'author', right: right + cw.author });
+  // Columns in the saved order (#41); the subject column is always shown.
+  const fullOrder = normalizeColumnOrder(settings.columnOrder);
+  const order = fullOrder.filter(c => c === 'subject' || cols[c]);
+  const { onRowMouseDown, drag } = useColumnDrag(wrapRef, fullOrder, order, columnOrder => s.updateSettings({ columnOrder }));
+  const subjectAt = order.indexOf('subject');
+  const resizer = (col: 'author' | 'date' | 'hash', index: number) => {
+    const side = index < subjectAt ? 'right' : 'left';
+    return <div class={`col-resizer at-${side}`} onMouseDown={e => startResize(col, side, e as MouseEvent)} />;
+  };
 
   return (
-    <div class="table-wrap">
+    <div class="table-wrap" ref={wrapRef}>
       {s.loading && <div class="loading-bar" />}
+      {drag && (
+        <>
+          <div class="col-drag-shade" style={{ left: `${drag.left}px`, width: `${drag.width}px` }} />
+          <div class="col-drop-indicator" style={{ left: `${drag.indicatorX - 1}px` }} />
+        </>
+      )}
       <div
         class="log-table"
         ref={ref}
@@ -251,6 +259,7 @@ export function LogTable() {
                 onMouseDown={e => {
                   if (e.button === 2 && s.selection.has(r.h)) return;
                   void s.selectIndex(i, { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey, noScroll: true });
+                  onRowMouseDown(e as MouseEvent);
                 }}
                 onDblClick={() => runCommitAction(store.init.mode === 'history' ? 'historyDiff' : 'showDiff')}
                 onContextMenu={e => {
@@ -267,38 +276,49 @@ export function LogTable() {
                     {settings.showRootNames ? repo.name : ''}
                   </div>
                 )}
-                <div class="cell subject">
-                  <GraphCell row={r.g} width={gw} head={repo ? r.h === repo.head.hash : r.h === s.head.hash} onJump={h => void jumpTo(h)} />
-                  {settings.refsOnLeft && <RefLabels labels={labels} left />}
-                  <span class="subject-text" data-tip={r.s.length > 80 ? r.s : undefined}>
-                    {r.s}
-                  </span>
-                  {!settings.refsOnLeft && <RefLabels labels={labels} />}
-                </div>
-                {cols.author && (
-                  <div class="cell author" style={{ width: `${cw.author}px` }} data-tip={`${r.an} <${r.ae}>${r.an !== r.cn ? `\n${t('committed by {0}', r.cn)}` : ''}`}>
-                    {author}
-                  </div>
-                )}
-                {cols.date && (
-                  <div class="cell date" style={{ width: `${cw.date}px` }}>
-                    {formatDate(date)}
-                  </div>
-                )}
-                {cols.hash && (
-                  <div class="cell hash" style={{ width: `${cw.hash}px` }}>
-                    {r.h.slice(0, 8)}
-                  </div>
-                )}
-                {cols.signature && <SignatureCell hash={r.h} width={cw.signature} />}
+                {order.map((col: LogColumn, ci) => {
+                  switch (col) {
+                    case 'subject':
+                      return (
+                        <div key={col} class="cell subject" data-col={col}>
+                          <GraphCell row={r.g} width={gw} head={repo ? r.h === repo.head.hash : r.h === s.head.hash} onJump={h => void jumpTo(h)} />
+                          {settings.refsOnLeft && <RefLabels labels={labels} left />}
+                          <span class="subject-text" data-tip={r.s.length > 80 ? r.s : undefined}>
+                            {r.s}
+                          </span>
+                          {!settings.refsOnLeft && <RefLabels labels={labels} />}
+                        </div>
+                      );
+                    case 'author':
+                      return (
+                        <div key={col} class="cell author" data-col={col} style={{ width: `${cw.author}px` }} data-tip={`${r.an} <${r.ae}>${r.an !== r.cn ? `\n${t('committed by {0}', r.cn)}` : ''}`}>
+                          {author}
+                          {resizer('author', ci)}
+                        </div>
+                      );
+                    case 'date':
+                      return (
+                        <div key={col} class="cell date" data-col={col} style={{ width: `${cw.date}px` }}>
+                          {formatDate(date)}
+                          {resizer('date', ci)}
+                        </div>
+                      );
+                    case 'hash':
+                      return (
+                        <div key={col} class="cell hash" data-col={col} style={{ width: `${cw.hash}px` }}>
+                          {r.h.slice(0, 8)}
+                          {resizer('hash', ci)}
+                        </div>
+                      );
+                    case 'signature':
+                      return <SignatureCell key={col} hash={r.h} width={cw.signature} />;
+                  }
+                })}
               </div>
             );
           })}
         </div>
       </div>
-      {resizers.map(rz => (
-        <div key={rz.col} class="col-resizer" style={{ right: `${rz.right + sbw - 3}px` }} onMouseDown={e => startResize(rz.col, e)} />
-      ))}
       {!s.loading && s.total === 0 && (
         <div class="table-status">
           {s.error ? <span class="error-text">{s.error}</span> : s.filters.text || s.filters.users.length || s.filters.paths.length || s.filters.branches.length || s.filters.since || s.filters.until ? (

@@ -1,5 +1,6 @@
 // Messages between the log host (src/features/log) and the log webview (src/webview/log).
 import type { Change, CommitDetails, GraphRow, Ref } from './types';
+import { DEFAULT_COLUMN_ORDER, LogColumn } from './logColumns';
 
 export interface LogFiltersDto {
   branches: string[];
@@ -28,6 +29,8 @@ export interface LogUiSettings {
   showBranches: boolean;
   columns: { author: boolean; date: boolean; hash: boolean; signature: boolean };
   columnWidths: { author: number; date: number; hash: number; signature: number };
+  /** Display order of the table columns, dragged on the rows (#41). */
+  columnOrder: LogColumn[];
   compactRefs: boolean;
   showTagNames: boolean;
   /** View Options > Long Edges. */
@@ -65,6 +68,7 @@ export const DEFAULT_LOG_SETTINGS: LogUiSettings = {
   showBranches: true,
   columns: { author: true, date: true, hash: false, signature: false },
   columnWidths: { author: 120, date: 140, hash: 80, signature: 28 },
+  columnOrder: [...DEFAULT_COLUMN_ORDER],
   compactRefs: true,
   showTagNames: false,
   showLongEdges: false,

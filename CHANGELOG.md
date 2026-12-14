@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Git log: drag a column sideways on the rows to move it, e.g. Date and Author before the graph and message, like IntelliJ; View Options ▸ Columns ▸ *Reset Column Order* restores the default (#41).
 - Git log: with *References on the Left*, branch and tag labels sit between the graph and the commit message, so the graph no longer shifts on rows with labels (#41).
 - Commit tool window: the icon in the Activity Bar shows the number of changed files, like VS Code's Source Control icon (#45).
 - Commit tool window: *Stash Changes…* in the changes toolbar and in the Git submenu of the changes context menu, opening the Stash dialog for the repository of the selection (#42).

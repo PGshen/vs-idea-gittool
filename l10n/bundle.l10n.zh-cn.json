@@ -1254,6 +1254,7 @@
   "committed by {0}": "由 {0} 提交",
   "No commits matching filters": "没有与筛选器匹配的提交",
   "Reset filters": "重置筛选器",
+  "Reset Column Order": "重置列顺序",
   "No changes committed.": "未提交任何更改。",
   "Commit local changes": "提交本地更改",
   "Accept Left Side": "接受左侧",
