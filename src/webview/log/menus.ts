@@ -1,5 +1,6 @@
 import type { ContextInfo } from '../../shared/logProtocol';
 import type { Change, Ref } from '../../shared/types';
+import { DEFAULT_COLUMN_ORDER, isDefaultColumnOrder } from '../../shared/logColumns';
 import { Anchor, MenuEntry, showMenu } from '../lib/menu';
 import { t } from '../lib/l10n';
 import { call, send } from '../lib/rpc';
@@ -262,6 +263,8 @@ export function viewOptionsMenu(): MenuEntry[] {
         { label: t('Date'), checked: s.columns.date, action: col('date') },
         { label: t('Hash'), checked: s.columns.hash, action: col('hash') },
         { label: t('GPG Signature'), checked: s.columns.signature, action: col('signature') },
+        { separator: true },
+        { label: t('Reset Column Order'), disabled: isDefaultColumnOrder(s.columnOrder), action: () => store.updateSettings({ columnOrder: [...DEFAULT_COLUMN_ORDER] }) },
       ],
     },
     { separator: true, label: t('Highlight') },
