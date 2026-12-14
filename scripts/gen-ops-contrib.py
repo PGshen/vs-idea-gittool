@@ -70,7 +70,7 @@ config = {"title": "IdeaGitTool", "properties": {
     "ideagittool.push.tags": {"type": "string", "enum": ["none", "all", "current"], "default": "none", "description": "Push tags option of the Push dialog."},
     "ideagittool.push.runHooks": {"type": "boolean", "default": True, "description": "Run Git hooks on push."},
     "ideagittool.push.autoUpdateOnRejected": {"type": "string", "enum": ["", "merge", "rebase"], "default": "", "description": "Update method to use silently when a push is rejected. Empty: ask with the Push Rejected dialog."},
-    "ideagittool.fetch.prune": {"type": "boolean", "default": False, "description": "Prune obsolete remote references on fetch."},
+    "ideagittool.fetch.prune": {"type": "boolean", "default": True, "description": "Prune remote-tracking branches deleted on the remote when fetching (Fetch, Update Project)."},
     "ideagittool.branches.showRecent": {"type": "boolean", "default": True, "description": "Show recent branches in the Branches tab."},
     "ideagittool.branches.showTags": {"type": "boolean", "default": True, "description": "Show tags in the Branches tab."},
     "ideagittool.branches.groupByDirectory": {"type": "boolean", "default": True, "description": "Branches tab: group branches by directory (\"feature/x\" under a \"feature\" folder)."},

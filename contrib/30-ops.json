@@ -736,8 +736,8 @@
       },
       "ideagittool.fetch.prune": {
         "type": "boolean",
-        "default": false,
-        "description": "Prune obsolete remote references on fetch."
+        "default": true,
+        "description": "Prune remote-tracking branches deleted on the remote when fetching (Fetch, Update Project)."
       },
       "ideagittool.branches.showRecent": {
         "type": "boolean",
