@@ -1,12 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 - Git log: drag a column sideways on the rows to move it, e.g. Date and Author before the graph and message, like IntelliJ; View Options ▸ Columns ▸ *Reset Column Order* restores the default (#41).
 - Git log: with *References on the Left*, branch and tag labels sit between the graph and the commit message, so the graph no longer shifts on rows with labels (#41).
 - Commit tool window: the icon in the Activity Bar shows the number of changed files, like VS Code's Source Control icon (#45).
 - Commit tool window: *Stash Changes…* in the changes toolbar and in the Git submenu of the changes context menu, opening the Stash dialog for the repository of the selection (#42).
 - Fetch and Update Project prune remote-tracking branches that were deleted on the remote, like IntelliJ: `ideagittool.fetch.prune` is now on by default, and the Fetch button of the Branches popup follows it too (#43).
+- Local History: Git-ignored files are no longer recorded in workspaces opened through a symlinked directory or, on Windows, with a different drive letter case (#44).
 
 ## 0.5.0
 
