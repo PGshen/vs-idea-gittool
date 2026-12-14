@@ -309,13 +309,20 @@ body {
   pointer-events: none;
   z-index: 3;
 }
+/* Like the selected commit: focusBorder is semi-transparent in some themes (Tokyo Night: #545c7e33), so the
+   solid list.highlightForeground accent is used where VS Code provides it. */
+.table-wrap {
+  --col-drag-accent: var(--vscode-list-highlightForeground, var(--focus));
+}
 .col-drag-shade {
-  background: var(--focus);
-  opacity: 0.15;
+  background: color-mix(in srgb, var(--col-drag-accent) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--col-drag-accent) 75%, transparent);
+  border-radius: 3px;
 }
 .col-drop-indicator {
   width: 2px;
-  background: var(--focus);
+  background: var(--col-drag-accent);
+  box-shadow: 0 0 4px var(--col-drag-accent);
 }
 body.col-dragging,
 body.col-dragging * {
